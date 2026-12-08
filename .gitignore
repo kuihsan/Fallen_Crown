@@ -8,7 +8,6 @@ build/
 # Ignore all files with a specific extension
 *.log
 *.tmp
-.tmp.driveupload
 
 # Ignore local environment variables
 .env
