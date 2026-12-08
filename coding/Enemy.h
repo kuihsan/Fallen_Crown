@@ -2,39 +2,45 @@
 #include <SFML/Graphics.hpp>
 #include "Hitbox.h"
 #include "AssetManager.h"
+
 class Screen_1;
 
 class Enemy
 {
 public:
-	Enemy(AssetManager* _am, sf::Vector2f(pos));
-	~Enemy();
-	Hitbox hitbox;
-	sf::Sprite current_sprite;
-	bool is_flipped = true;
-	AssetManager* am;
-	double x_speed = 0;
-	double y_speed = 0;
-	double y_acc = 0;
-	double g = 120;
-	double x_acc = 0;
-	bool killed = false;
+	Enemy(AssetManager* assetManager, sf::Vector2f pos);
+	virtual ~Enemy() = default;
+	
 	virtual void update(Screen_1& screen);
-	int anim_index = 0;
-	int anim_counter = 0;
-	int max_anim_delay = 3;
+
+	Hitbox hitbox;
+	sf::Sprite currentSprite;
+	bool isFlipped = true;
+	AssetManager* am;
+	
+	double xSpeed = 0;
+	double ySpeed = 0;
+	double yAcc = 0;
+	double gravity = 120;
+	double xAcc = 0;
+	bool killed = false;
+	
+	int animIndex = 0;
+	int animCounter = 0;
+	int maxAnimDelay = 3;
 
 protected:
-	virtual void flip_correct();
-	virtual void update_tex() = 0;
-	virtual void update_current_tiles(Screen_1& screen);
-	int current_tile_x_left;
-	int current_tile_x_right;
-	int current_tile_y_top;
-	int current_tile_y_bottom;
-	virtual void check_map_collision_x(Screen_1& screen);
-	virtual void check_map_collision_y(Screen_1& screen);
-	virtual void move_x(Screen_1& screen);
-	virtual void move_y(Screen_1& screen);
+	virtual void flipCorrect();
+	virtual void updateTexture() = 0;
+	virtual void updateCurrentTiles(Screen_1& screen);
+	virtual void checkMapCollisionX(Screen_1& screen);
+	virtual void checkMapCollisionY(Screen_1& screen);
+	virtual void moveX(Screen_1& screen);
+	virtual void moveY(Screen_1& screen);
+	
+	int currentTileXLeft;
+	int currentTileXRight;
+	int currentTileYTop;
+	int currentTileYBottom;
 };
 

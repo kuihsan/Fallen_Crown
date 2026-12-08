@@ -1,117 +1,114 @@
 #include "Enemy.h"
 #include "Screen_1.h"
+#include "GameConfig.h"
 
-Enemy::Enemy(AssetManager* _am, sf::Vector2f(pos)): am(_am)
+Enemy::Enemy(AssetManager* assetManager, sf::Vector2f(pos)): am(assetManager)
 {
-	current_sprite.setPosition(pos);
-	current_sprite.setScale(0.1, 0.1);
+	currentSprite.setPosition(pos);
+	currentSprite.setScale(0.1, 0.1);
 }
 
-Enemy::~Enemy()
+void Enemy::flipCorrect()
 {
-}
-
-void Enemy::flip_correct()
-{
-	if (x_speed > 0 && is_flipped)
+	if (xSpeed > 0 && isFlipped)
 	{
-		is_flipped = !is_flipped;
-		auto rect = current_sprite.getTextureRect();
+		isFlipped = !isFlipped;
+		auto rect = currentSprite.getTextureRect();
 		rect.left = rect.width;
 		rect.width = -rect.width;
-		current_sprite.setTextureRect(rect);
+		currentSprite.setTextureRect(rect);
 	}
-	else if (x_speed < 0 && !is_flipped)
+	else if (xSpeed < 0 && !isFlipped)
 	{
-		is_flipped = !is_flipped;
+		isFlipped = !isFlipped;
 
-		auto rect = current_sprite.getTextureRect();
+		auto rect = currentSprite.getTextureRect();
 		rect.left = 0;
 		rect.width = -rect.width;
-		current_sprite.setTextureRect(rect);
+		currentSprite.setTextureRect(rect);
 	}
 }
 
 void Enemy::update(Screen_1& screen)
 {
 
-	y_speed += (g*am->seconds_pr_frame);
+	ySpeed += (gravity*GameConfig::SECONDS_PER_FRAME);
 
-	if(!killed) flip_correct();
+	if(!killed) flipCorrect();
 
-	update_current_tiles(screen);
-	if(!killed) check_map_collision_x(screen);
-	move_x(screen);
-	hitbox.update_position(current_sprite.getGlobalBounds(), is_flipped);
-	update_current_tiles(screen);
-	check_map_collision_y(screen);
-	move_y(screen);
-	hitbox.update_position(current_sprite.getGlobalBounds(), is_flipped);
+	updateCurrentTiles(screen);
+	if(!killed) checkMapCollisionX(screen);
+	moveX(screen);
+	hitbox.updatePosition(currentSprite.getGlobalBounds(), isFlipped);
+	updateCurrentTiles(screen);
+	checkMapCollisionY(screen);
+	moveY(screen);
+	hitbox.updatePosition(currentSprite.getGlobalBounds(), isFlipped);
 
-	update_tex();
+	updateTexture();
 }
 
-void Enemy::update_current_tiles(Screen_1& screen)
+void Enemy::updateCurrentTiles(Screen_1& screen)
 {
-	current_tile_x_left = (((hitbox.getGlobalBounds().left) - screen.map.getPosition().x) / am->tile_size);
-	current_tile_x_right = (((hitbox.getGlobalBounds().left + hitbox.getGlobalBounds().width) - screen.map.getPosition().x) / am->tile_size);
-	current_tile_y_top = (((hitbox.getGlobalBounds().top) - screen.map.getPosition().y) / am->tile_size);
-	current_tile_y_bottom = (((hitbox.getGlobalBounds().top + hitbox.getGlobalBounds().height) - screen.map.getPosition().y) / am->tile_size);
+	currentTileXLeft = (((hitbox.getGlobalBounds().left) - screen.map.getPosition().x) / GameConfig::TILE_SIZE);
+	currentTileXRight = (((hitbox.getGlobalBounds().left + hitbox.getGlobalBounds().width) - screen.map.getPosition().x) / GameConfig::TILE_SIZE);
+	currentTileYTop = (((hitbox.getGlobalBounds().top) - screen.map.getPosition().y) / GameConfig::TILE_SIZE);
+	currentTileYBottom = (((hitbox.getGlobalBounds().top + hitbox.getGlobalBounds().height) - screen.map.getPosition().y) / GameConfig::TILE_SIZE);
 }
 
-void Enemy::move_x(Screen_1& screen)
+void Enemy::moveX(Screen_1& screen)
 {
-	current_sprite.move(x_speed, 0);
+	currentSprite.move(xSpeed, 0);
 }
 
-void Enemy::move_y(Screen_1& screen)
+void Enemy::moveY(Screen_1& screen)
 {
-	current_sprite.move(0, y_speed);
+	currentSprite.move(0, ySpeed);
 }
 
-void Enemy::check_map_collision_x(Screen_1& screen)
+void Enemy::checkMapCollisionX(Screen_1& screen)
 {
 
-	if (!screen.check_map_void(current_tile_x_right, current_tile_y_bottom) ||
-		 screen.check_map_void(current_tile_x_right, current_tile_y_bottom + 1))
+	if (!screen.checkMapVoid(currentTileXRight, currentTileYBottom) ||
+		 screen.checkMapVoid(currentTileXRight, currentTileYBottom + 1))
 	{
-		x_speed *= -1;
+		xSpeed *= -1;
 	}
 
-	else if (x_speed < 0)
+	else if (xSpeed < 0)
 	{
-		if (!screen.check_map_void(current_tile_x_left, current_tile_y_bottom) ||
-			 screen.check_map_void(current_tile_x_left, current_tile_y_bottom +1))
+		if (!screen.checkMapVoid(currentTileXLeft, currentTileYBottom) ||
+			 screen.checkMapVoid(currentTileXLeft, currentTileYBottom +1))
 		{
-			x_speed *= -1;
+			xSpeed *= -1;
 		}
 	}
 }
 
-void Enemy::check_map_collision_y(Screen_1& screen)
+void Enemy::checkMapCollisionY(Screen_1& screen)
 {
 
-	if (y_speed > 0)
+	if (ySpeed > 0)
 	{
-		for (int i = current_tile_x_left; i <= current_tile_x_right; i++)
+		for (int i = currentTileXLeft; i <= currentTileXRight; i++)
 		{
-			if (!screen.check_map_void(i, current_tile_y_bottom + 1))
+			if (!screen.checkMapVoid(i, currentTileYBottom + 1))
 			{
-				double dist_to_obstacle = screen.get_cord_of_tile(i, current_tile_y_bottom + 1).y - (hitbox.getGlobalBounds().top + hitbox.getGlobalBounds().height);
-				y_speed = (y_speed < dist_to_obstacle) ? y_speed : (dist_to_obstacle - 1);
-				if (dist_to_obstacle < 2) y_speed = 0;
+				double dist_to_obstacle = screen.getCoordOfTile(i, currentTileYBottom + 1).y - (hitbox.getGlobalBounds().top + hitbox.getGlobalBounds().height);
+				ySpeed = (ySpeed < dist_to_obstacle) ? ySpeed : (dist_to_obstacle - 1);
+				if (dist_to_obstacle < 2) ySpeed = 0;
 			}
 		}
 	}
 
-	else if (y_speed < 0)
+	else if (ySpeed < 0)
 	{
-		for (int i = current_tile_x_left; i <= current_tile_x_right; i++)
+		for (int i = currentTileXLeft; i <= currentTileXRight; i++)
 		{
-			if (!screen.check_map_void(i, current_tile_y_top - 1))
+			if (!screen.checkMapVoid(i, currentTileYTop - 1))
 			{
-				double dist_to_obstacle = screen.get_cord_of_tile(i, current_tile_y_top - 1).y + am->tile_size - (hitbox.getGlobalBounds().top);
-				y_speed = (y_speed > dist_to_obstacle) ? y_speed : (dist_to_obstacle + 1);
+				double dist_to_obstacle = screen.getCoordOfTile(i, currentTileYTop - 1).y + GameConfig::TILE_SIZE - (hitbox.getGlobalBounds().top);
+				ySpeed = (ySpeed > dist_to_obstacle) ? ySpeed : (dist_to_obstacle + 1);
 			}
 		}
 	}

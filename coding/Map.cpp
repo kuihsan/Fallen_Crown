@@ -1,16 +1,17 @@
 #include "Map.h"
+#include "GameConfig.h"
 
-bool Map::load(const std::string& tileset, sf::Vector2u tileSize, std::vector<int> tiles, unsigned int width, unsigned int height)
+bool Map::load(const std::string& tilesetFile, sf::Vector2u tileSize, std::vector<int> tiles, unsigned int width, unsigned int height)
 {
-	m_width = width;
-	m_height = height;
+	mapWidth = width;
+	mapHeight = height;
 
-	if (!m_tileset.loadFromFile(tileset))
+	if (!tileset.loadFromFile(tilesetFile))
 		return false;
 
-	m_vertices.clear();
-	m_vertices.setPrimitiveType(sf::Quads);
-	m_vertices.resize(width * height * 4);
+	vertices.clear();
+	vertices.setPrimitiveType(sf::Quads);
+	vertices.resize(width * height * 4);
 
 	for (unsigned int i = 0; i < width; ++i)
 		for (unsigned int j = 0; j < height; ++j)
@@ -20,10 +21,10 @@ bool Map::load(const std::string& tileset, sf::Vector2u tileSize, std::vector<in
 
 			if (tileNumber < 0) continue;
 
-			int tu = tileNumber % (m_tileset.getSize().x / tileSize.x);
-			int tv = tileNumber / (m_tileset.getSize().x / tileSize.x);
+			int tu = tileNumber % (tileset.getSize().x / tileSize.x);
+			int tv = tileNumber / (tileset.getSize().x / tileSize.x);
 
-			sf::Vertex* quad = &m_vertices[(i + j * width) * 4];
+			sf::Vertex* quad = &vertices[(i + j * width) * 4];
 
 			quad[0].position = sf::Vector2f(i * tileSize.x, j * tileSize.y);
 			quad[1].position = sf::Vector2f((i + 1) * tileSize.x, j * tileSize.y);
@@ -44,8 +45,8 @@ void Map::draw(sf::RenderTarget& target, sf::RenderStates states) const
 
 	states.transform *= getTransform();
 
-	states.texture = &m_tileset;
+	states.texture = &tileset;
 
-	target.draw(m_vertices, states);
+	target.draw(vertices, states);
 }
 

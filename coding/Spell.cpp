@@ -1,4 +1,5 @@
 #include "Spell.h"
+#include "GameConfig.h"
 
 Spell::Spell(sf::FloatRect player_rect, bool left_dir, bool up, bool down)
 {

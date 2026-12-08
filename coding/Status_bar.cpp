@@ -1,41 +1,42 @@
 #include "Status_bar.h"
+#include "GameConfig.h"
 #include "Screen_1.h"
 
-Status_bar::Status_bar(AssetManager* _am): am(_am)
+Status_bar::Status_bar(AssetManager* assetManager): am(assetManager)
 {
 
-	setSize(sf::Vector2f(am->s_width, 100));
+	setSize(sf::Vector2f(GameConfig::SCREEN_WIDTH, GameConfig::STATUS_BAR_HEIGHT));
 	setFillColor(sf::Color(0x00000055));
-	bar_rect = getGlobalBounds();
+	barRect = getGlobalBounds();
 
-	figure.setTexture(am->player_idle);
+	figure.setTexture(am->playerIdle);
 	figure.setScale(0.2, 0.2);
 	auto figure_rect = figure.getGlobalBounds();
 
 	figure.setPosition(10, 10);
 
-	life_text.setFont(am->font1);
-	life_text.setCharacterSize(character_size);
-	life_text.setString("X " + std::to_string(lives));
-	sf::FloatRect life_rect = life_text.getGlobalBounds();
-	life_text.setOrigin(life_rect.width / 2, life_rect.height / 2);
-	life_text.setPosition(120, bar_rect.top + bar_rect.height / 2);
+	lifeText.setFont(am->font1);
+	lifeText.setCharacterSize(CHARACTER_SIZE);
+	lifeText.setString("X " + std::to_string(lives));
+	sf::FloatRect life_rect = lifeText.getGlobalBounds();
+	lifeText.setOrigin(life_rect.width / 2, life_rect.height / 2);
+	lifeText.setPosition(120, barRect.top + barRect.height / 2);
 
-	time_text.setFont(am->font1);
-	time_text.setCharacterSize(character_size);
-	time_text.setString("Time: " + std::to_string(time));
-	sf::FloatRect time_rect = time_text.getGlobalBounds();
-	time_text.setOrigin(time_rect.width / 2, time_rect.height / 2);
-	time_text.setPosition(bar_rect.left + bar_rect.width /4, bar_rect.top + bar_rect.height/2.5);
+	timeText.setFont(am->font1);
+	timeText.setCharacterSize(CHARACTER_SIZE);
+	timeText.setString("Time: " + std::to_string(time));
+	sf::FloatRect time_rect = timeText.getGlobalBounds();
+	timeText.setOrigin(time_rect.width / 2, time_rect.height / 2);
+	timeText.setPosition(barRect.left + barRect.width /4, barRect.top + barRect.height/2.5);
 
-	point_text.setFont(am->font1);
-	point_text.setCharacterSize(character_size);
-	point_text.setString("Points: " + std::to_string(points));
-	sf::FloatRect point_rect = point_text.getGlobalBounds();
-	point_text.setOrigin(point_rect.width / 2, point_rect.height / 2);
-	point_text.setPosition(bar_rect.left + bar_rect.width / 4, bar_rect.top + bar_rect.height /1.5);
+	pointText.setFont(am->font1);
+	pointText.setCharacterSize(CHARACTER_SIZE);
+	pointText.setString("Points: " + std::to_string(points));
+	sf::FloatRect point_rect = pointText.getGlobalBounds();
+	pointText.setOrigin(point_rect.width / 2, point_rect.height / 2);
+	pointText.setPosition(barRect.left + barRect.width / 4, barRect.top + barRect.height /1.5);
 
-	sf::Vector2f pos(680, bar_rect.height / 2);
+	sf::Vector2f pos(680, barRect.height / 2);
 	for (int i = 0; i < am->coins.size(); i++)
 	{
 		sf::Sprite s;
@@ -56,27 +57,27 @@ Status_bar::~Status_bar()
 
 void Status_bar::update(Screen_1& screen)
 {
-	if (screen.level_cleared)
+	if (screen.levelCleared)
 	{
-		points += time_point;
+		points += TIME_POINT;
 		time--;
-		time_text.setString("Time: " + std::to_string(time));
+		timeText.setString("Time: " + std::to_string(time));
 	}
-	life_text.setString("X " + std::to_string(lives));
-	point_text.setString("Points: " + std::to_string(points));
-	frame_count++;
-	if (frame_count >= 30)
+	lifeText.setString("X " + std::to_string(lives));
+	pointText.setString("Points: " + std::to_string(points));
+	frameCount++;
+	if (frameCount >= 30)
 	{
-		time_text.setString("Time: " + std::to_string(time));
+		timeText.setString("Time: " + std::to_string(time));
 		time--;
-		frame_count = 0;
+		frameCount = 0;
 	}
 
-	for (int i = 0; i < screen.found_coins.size(); i++)
+	for (int i = 0; i < screen.foundCoins.size(); i++)
 	{
-		coins[screen.found_coins[i]].setColor(sf::Color(0xFFFFFFFF));
+		coins[screen.foundCoins[i]].setColor(sf::Color(0xFFFFFFFF));
 	}
-	if (screen.found_coins.empty())
+	if (screen.foundCoins.empty())
 	{
 		for (auto& i : coins) i.setColor(sf::Color(0xFFFFFF22));
 	}
@@ -87,8 +88,8 @@ void Status_bar::draw(sf::RenderWindow& window)
 {
 	window.draw(*this);
 	window.draw(figure);
-	window.draw(life_text);
-	window.draw(time_text);
-	window.draw(point_text);
+	window.draw(lifeText);
+	window.draw(timeText);
+	window.draw(pointText);
 	for (auto& i : coins) window.draw(i);
 }

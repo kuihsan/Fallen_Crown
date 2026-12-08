@@ -1,17 +1,18 @@
 #include "Tile.h"
+#include "GameConfig.h"
 
 Tile::Tile(){}
 
-Tile::Tile(int _tile_ID, AssetManager* _am): tile_ID(_tile_ID), am(_am)
+Tile::Tile(int _tileID, AssetManager* assetManager): tileID(_tileID), am(assetManager)
 {
 
-	tile_shape.setSize(sf::Vector2f(tile_size, tile_size));
+	tileShape.setSize(sf::Vector2f(GameConfig::TILE_SIZE, GameConfig::TILE_SIZE));
 
-	tile_shape.setTexture(&am->tiles);
+	tileShape.setTexture(&am->tiles);
 
-	int x = tile_size;
-	int y = tile_size;
-	tile_shape.setTextureRect(sf::IntRect(x, y, tile_size, tile_size));
+	int x = GameConfig::TILE_SIZE;
+	int y = GameConfig::TILE_SIZE;
+	tileShape.setTextureRect(sf::IntRect(x, y, GameConfig::TILE_SIZE, GameConfig::TILE_SIZE));
 
 }
 

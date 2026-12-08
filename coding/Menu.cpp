@@ -1,13 +1,14 @@
 #include "Menu.h"
 #include "Screen_1.h"
+#include "GameConfig.h"
 
-Menu::Menu(AssetManager* _am): am(_am)
+Menu::Menu(AssetManager* assetManager): am(assetManager)
 {
-	setSize(sf::Vector2f(am->s_width, am->s_height));
+	setSize(sf::Vector2f(GameConfig::SCREEN_WIDTH, GameConfig::SCREEN_HEIGHT));
 	setFillColor(sf::Color(0x00000088));
-	menu_rect = getGlobalBounds();
+	menuRect = getGlobalBounds();
 
-	sf::Vector2f pos(menu_rect.left + menu_rect.width / 2, 300);
+	sf::Vector2f pos(menuRect.left + menuRect.width / 2, 300);
 
 	for (int i = 0; i < strings.size(); i++)
 	{
@@ -43,10 +44,10 @@ void Menu::update(char c)
 	switch (c)
 	{
 	case 'u':
-		if (choice > min_choice) choice--;
+		if (choice > minChoice) choice--;
 		break;
 	case 'd':
-		if (choice < max_choice) choice++;
+		if (choice < maxChoice) choice++;
 		break;
 	}
 
@@ -56,25 +57,25 @@ void Menu::update(char c)
 	}
 }
 
-void Menu::do_action(Screen_1& screen)
+void Menu::doAction(Screen_1& screen)
 {
 	switch (choice)
 	{
 
 	case 2:
-		screen.show_menu = false;
-		screen.level = 0;
+		screen.showMenu = false;
+		screen.currentLevel = 0;
 		screen.reset();
-		screen.master_clock = std::chrono::high_resolution_clock::now();
+		screen.masterClock = std::chrono::high_resolution_clock::now();
 		break;
 
 	case 3:
-		screen.show_menu = false;
-		screen.show_scores = true;
+		screen.showMenu = false;
+		screen.showScores = true;
 		break;
 
 	case 4:
-		screen.exit = true;
+		screen.exitGame = true;
 		break;
 	}
 }

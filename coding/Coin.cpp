@@ -1,19 +1,20 @@
 #include "Coin.h"
+#include "GameConfig.h"
 
 int Coin::count = 0;
 
 Coin::Coin(){}
 
-Coin::Coin(AssetManager* _am, sf::Vector2f pos): am(_am)
+Coin::Coin(AssetManager* assetManager, sf::Vector2f pos): am(assetManager)
 {
 
-	current_sprite.setTexture(am->coins.at(count));
+	currentSprite.setTexture(am->coins.at(count));
 
-	current_sprite.setTextureRect(sf::IntRect(0, 0, am->coins.at(0).getSize().x / no_of_tiles, am->coins.at(0).getSize().y));
+	currentSprite.setTextureRect(sf::IntRect(0, 0, am->coins.at(0).getSize().x / NUMBER_OF_TILES, am->coins.at(0).getSize().y));
 
-	current_sprite.setOrigin((am->coins.at(0).getSize().x / no_of_tiles) / 2, (am->coins.at(0).getSize().y) / 2);
+	currentSprite.setOrigin((am->coins.at(0).getSize().x / NUMBER_OF_TILES) / 2, (am->coins.at(0).getSize().y) / 2);
 
-	current_sprite.setPosition(pos.x+32, pos.y+32);
+	currentSprite.setPosition(pos.x+32, pos.y+32);
 
 	type = count;
 
@@ -26,30 +27,30 @@ Coin::~Coin()
 
 void Coin::update()
 {
-	update_tex();
+	updateTexture();
 }
 
-void Coin::update_tex()
+void Coin::updateTexture()
 {
 
-	if (current_anim_delay >= anim_delay)
+	if (currentAnimDelay >= ANIM_DELAY)
 	{
 
-		current_sprite.setTextureRect
-		(sf::IntRect(current_anim_index *(am->coins.at(0).getSize().x / no_of_tiles),
+		currentSprite.setTextureRect
+		(sf::IntRect(currentAnimIndex *(am->coins.at(0).getSize().x / NUMBER_OF_TILES),
 			0,
-			am->coins.at(0).getSize().x / no_of_tiles,
+			am->coins.at(0).getSize().x / NUMBER_OF_TILES,
 			am->coins.at(0).getSize().y));
 
-		current_anim_index++;
+		currentAnimIndex++;
 
-		if (current_anim_index >= no_of_tiles) current_anim_index = 0;
-		current_anim_delay = 0;
+		if (currentAnimIndex >= NUMBER_OF_TILES) currentAnimIndex = 0;
+		currentAnimDelay = 0;
 	}
-	else current_anim_delay++;
+	else currentAnimDelay++;
 }
 
-void Coin::reset_statics()
+void Coin::resetStatics()
 {
 	count = 0;
 }

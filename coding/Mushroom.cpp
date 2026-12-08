@@ -1,30 +1,31 @@
 #include "Mushroom.h"
+#include "GameConfig.h"
 
 Mushroom::Mushroom(AssetManager* _am, sf::Vector2f pos): Enemy(_am, pos)
 {
-	current_sprite.setTexture(am->enemy1_idle[0]);
-	x_speed = mspeed;
-	hitbox = Hitbox(current_sprite.getGlobalBounds().width, current_sprite.getGlobalBounds().height, 5, 5);
-	hitbox.update_position(current_sprite.getGlobalBounds(), is_flipped);
+	currentSprite.setTexture(am->enemy1Idle[0]);
+	xSpeed = mushroomSpeed;
+	hitbox = Hitbox(currentSprite.getGlobalBounds().width, currentSprite.getGlobalBounds().height, 5, 5);
+	hitbox.updatePosition(currentSprite.getGlobalBounds(), isFlipped);
 }
 
 Mushroom::~Mushroom()
 {
 }
 
-void Mushroom::update_tex()
+void Mushroom::updateTexture()
 {
 	if (killed)
-		current_sprite.setTexture(am->enemy1_hit);
+		currentSprite.setTexture(am->enemy1Hit);
 	else
 	{
-		anim_counter++;
-		if (anim_counter > max_anim_delay)
+		animCounter++;
+		if (animCounter > maxAnimDelay)
 		{
-			current_sprite.setTexture(am->enemy1_idle[anim_index]);
-			anim_index++;
-			anim_index %= 8;
-			anim_counter = 0;
+			currentSprite.setTexture(am->enemy1Idle[animIndex]);
+			animIndex++;
+			animIndex %= 8;
+			animCounter = 0;
 		}
 	}
 }

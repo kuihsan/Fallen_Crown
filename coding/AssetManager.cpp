@@ -1,31 +1,32 @@
 #include "AssetManager.h"
+#include "GameConfig.h"
 
 AssetManager::AssetManager()
 {
 
 	tiles.loadFromFile("Image/Tiles_64x64.png");
-	for (int i = 0; i < no_of_maps; i++)
+	for (int i = 0; i < GameConfig::NUMBER_OF_MAPS; i++)
 	{
 		sf::Image map;
 		map.loadFromFile("Image/Level/" + std::to_string(i) + ".png");
 		maps.push_back(map);
 	}
-	map_x = maps[1].getSize().x;
-	map_y = maps[1].getSize().y;
+	mapX = maps[1].getSize().x;
+	mapY = maps[1].getSize().y;
 
-	back_tex.loadFromFile("Image/background1.jpg");
-	back_sprite.setTexture(back_tex);
-	back_sprite.setScale(1,1);
-	map_back.loadFromFile("Image/Level/map_back.png");
+	backTex.loadFromFile("Image/background1.jpg");
+	backSprite.setTexture(backTex);
+	backSprite.setScale(1,1);
+	mapBack.loadFromFile("Image/Level/map_back.png");
 
-	view = new sf::View(sf::FloatRect(0, 0, s_width, s_height));
-	menu_view = new sf::View(sf::FloatRect(0, 0, s_width, s_height));
-	stat_view = new sf::View(sf::FloatRect(0, 0, s_width, status_bar_height));
-	stat_view->setViewport(sf::FloatRect(0, 0, 1, 0.1));
-	view->setCenter((maps[0].getSize().x*tile_size) / 2, s_height / 2);
+	view = new sf::View(sf::FloatRect(0, 0, GameConfig::SCREEN_WIDTH, GameConfig::SCREEN_HEIGHT));
+	menuView = new sf::View(sf::FloatRect(0, 0, GameConfig::SCREEN_WIDTH, GameConfig::SCREEN_HEIGHT));
+	statView = new sf::View(sf::FloatRect(0, 0, GameConfig::SCREEN_WIDTH, GameConfig::STATUS_BAR_HEIGHT));
+	statView->setViewport(sf::FloatRect(0, 0, 1, 0.1));
+	view->setCenter((maps[0].getSize().x*GameConfig::TILE_SIZE) / 2, GameConfig::SCREEN_HEIGHT / 2);
 
-	player_idle.loadFromFile("Image/Ali/Idle/adventurer-idle-00.png");
-	jump_fall.loadFromFile("Image/Ali/Jump/adventurer-fall-00.png");
+	playerIdle.loadFromFile("Image/Ali/Idle/adventurer-idle-00.png");
+	jumpFall.loadFromFile("Image/Ali/Jump/adventurer-fall-00.png");
 
 	for (int i = 0; i <= 5; i++)
 	{
@@ -38,7 +39,7 @@ AssetManager::AssetManager()
 	{
 		sf::Texture die;
 		die.loadFromFile("Image/Ali/Die/adventurer-die-0" + std::to_string(i) + ".png");
-		player_die.push_back(die);
+		playerDie.push_back(die);
 	}
 
 	for (int i = 0; i <= 11; i++)
@@ -54,18 +55,18 @@ AssetManager::AssetManager()
 
 	for (int i = 1; i <= 8; i++)
 	{
-		sf::Texture en1_id;
-		en1_id.loadFromFile("Image/Mushroom/Move/row-1-column-" + std::to_string(i) + ".png");
-		enemy1_idle.push_back(en1_id);
+		sf::Texture en1Id;
+		en1Id.loadFromFile("Image/Mushroom/Move/row-1-column-" + std::to_string(i) + ".png");
+		enemy1Idle.push_back(en1Id);
 	}
 
-	enemy1_hit.loadFromFile("Image/Mushroom/Die/row-1-column-2.png");
+	enemy1Hit.loadFromFile("Image/Mushroom/Die/row-1-column-2.png");
 
 	for (int i = 1; i <= 8; i++)
 	{
-		sf::Texture en2_id;
-		en2_id.loadFromFile("Image/Bat/row-1-column-" + std::to_string(i) + ".png");
-		enemy2.push_back(en2_id);
+		sf::Texture en2Id;
+		en2Id.loadFromFile("Image/Bat/row-1-column-" + std::to_string(i) + ".png");
+		enemy2.push_back(en2Id);
 	}
 
 	for (int i = 0; i < 6; i++)
@@ -88,32 +89,32 @@ AssetManager::AssetManager()
 
 	font1.loadFromFile("fonts/Melted Monster.ttf");
 
-	buffgameover.loadFromFile("sound/game_over.wav");
-	soundgameover.setBuffer(buffgameover);
+	buffGameover.loadFromFile("sound/game_over.wav");
+	soundGameover.setBuffer(buffGameover);
 
-	buffdeath.loadFromFile("sound/death.wav");
-	sounddeath.setBuffer(buffdeath);
+	buffDeath.loadFromFile("sound/death.wav");
+	soundDeath.setBuffer(buffDeath);
 
-	bufffall.loadFromFile("sound/fall.wav");
-	soundfall.setBuffer(bufffall);
+	buffFall.loadFromFile("sound/fall.wav");
+	soundFall.setBuffer(buffFall);
 
-	bufftele.loadFromFile("sound/Teleport.wav");
-	soundtele.setBuffer(bufftele);
+	buffTele.loadFromFile("sound/Teleport.wav");
+	soundTele.setBuffer(buffTele);
 
-	buffspell.loadFromFile("sound/Spell casted.wav");
-	soundspell.setBuffer(buffspell);
-	soundspell.setVolume(45);
+	buffSpell.loadFromFile("sound/Spell casted.wav");
+	soundSpell.setBuffer(buffSpell);
+	soundSpell.setVolume(45);
 
-	buffmonster.loadFromFile("sound/monster_death.wav");
-	soundmonster.setBuffer(buffmonster);
-	soundmonster.setVolume(45);
+	buffMonster.loadFromFile("sound/monster_death.wav");
+	soundMonster.setBuffer(buffMonster);
+	soundMonster.setVolume(45);
 
-	buffcoin.loadFromFile("sound/coin.wav");
-	soundcoin.setBuffer(buffcoin);
+	buffCoin.loadFromFile("sound/coin.wav");
+	soundCoin.setBuffer(buffCoin);
 
-	buffjump.loadFromFile("sound/jump.wav");
-	soundjump.setBuffer(buffjump);
-	soundjump.setVolume(45);
+	buffJump.loadFromFile("sound/jump.wav");
+	soundJump.setBuffer(buffJump);
+	soundJump.setVolume(45);
 
 	music1.openFromFile("sound/DARKNESS.ogg");
 	music1.setVolume(45);

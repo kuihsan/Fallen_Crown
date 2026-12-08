@@ -4,10 +4,12 @@
 class Mushroom : public Enemy
 {
 public:
-	Mushroom(AssetManager* _am, sf::Vector2f pos);
-	~Mushroom();
+	Mushroom(AssetManager* assetManager, sf::Vector2f pos);
+	virtual ~Mushroom();
+	
 	const int type = 0;
-	void update_tex();
-	int mspeed = 3;
+	int mushroomSpeed = 3;
+	
+	void updateTexture() override;
 };
 

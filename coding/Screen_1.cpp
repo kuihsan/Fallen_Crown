@@ -1,31 +1,32 @@
 #include "Screen_1.h"
+#include "GameConfig.h"
 
-Screen_1::Screen_1(AssetManager* _am) : am(_am), player(_am), status_bar(_am), menu(_am), highscore(_am), teleport(_am)
+Screen_1::Screen_1(AssetManager* assetManager) : am(assetManager), player(assetManager), statusBar(assetManager), menu(assetManager), highscore(assetManager), teleport(assetManager)
 
 {
-	init_level();
-	init_background();
+	initLevel();
+	initBackground();
 }
 
 void Screen_1::reset()
 {
-	level_cleared = false;
-	game_over_delay = 120;
-	status_bar.time = 300;
+	levelCleared = false;
+	gameOverDelay = 120;
+	statusBar.time = 300;
 	player = Player(am);
 	player.update(*this);
 
 	Coin c;
-	c.reset_statics();
-	found_coins.clear();
+	c.resetStatics();
+	foundCoins.clear();
 
-	init_level();
-	init_background();
+	initLevel();
+	initBackground();
 
-	if(level == 0)
-	am->view->setCenter(am->s_width/2 , am->s_height/2 );
+	if(currentLevel == 0)
+	am->view->setCenter(GameConfig::SCREEN_WIDTH/2 , GameConfig::SCREEN_HEIGHT/2 );
 
-	else am->view->setCenter(player.current_sprite.getGlobalBounds().left, am->s_height / 2);
+	else am->view->setCenter(player.currentSprite.getGlobalBounds().left, GameConfig::SCREEN_HEIGHT / 2);
 
 }
 
@@ -51,58 +52,58 @@ int Screen_1::Run(sf::RenderWindow& window)
 				switch (event.key.code)
 				{
 				case sf::Keyboard::Escape:
-					if(show_menu) show_menu = true;
-					else if (show_scores)
+					if(showMenu) showMenu = true;
+					else if (showScores)
 					{
-						show_scores = false;
-						show_menu = true;
+						showScores = false;
+						showMenu = true;
 					}
-					else show_menu = true;
+					else showMenu = true;
 					break;
 				case sf::Keyboard::W:
 				{
-					if (show_menu)
+					if (showMenu)
 						menu.update('u');
 					break;
 				}
 				case sf::Keyboard::S:
-					if (show_menu)
+					if (showMenu)
 						menu.update('d');
 					break;
 				case sf::Keyboard::Enter:
-					if (show_menu)
-						menu.do_action(*this);
-					else if (show_scores)
+					if (showMenu)
+						menu.doAction(*this);
+					else if (showScores)
 					{
-						show_scores = false;
-						show_menu = true;
+						showScores = false;
+						showMenu = true;
 					}
 					break;
 				case sf::Keyboard::D:
-					if (show_menu || show_scores) break;
-					move_left = false;
-					move_right = true;
+					if (showMenu || showScores) break;
+					moveLeft = false;
+					moveRight = true;
 					break;
 				case sf::Keyboard::A:
-					if (show_menu || show_scores) break;
-					move_right = false;
-					move_left = true;
+					if (showMenu || showScores) break;
+					moveRight = false;
+					moveLeft = true;
 					break;
 				case sf::Keyboard::Space:
-					if (show_menu || show_scores) break;
-					if (player.y_speed == 0)
+					if (showMenu || showScores) break;
+					if (player.ySpeed == 0)
 					{
-						am->soundjump.play();
-						player.y_speed = -35;
+						am->soundJump.play();
+						player.ySpeed = -35;
 					}
 					break;
 				case sf::Keyboard::P:
-					if (show_menu || show_scores) break;
+					if (showMenu || showScores) break;
 					pause = !pause;
 					break;
 				case sf::Keyboard::J:
-					if (show_menu || show_scores) break;
-					spell_casted(false, false);
+					if (showMenu || showScores) break;
+					spellCasted(false, false);
 					break;
 				}
 			}
@@ -111,89 +112,89 @@ int Screen_1::Run(sf::RenderWindow& window)
 				switch (event.key.code)
 				{
 				case sf::Keyboard::D:
-					move_right = false;
+					moveRight = false;
 					break;
 				case sf::Keyboard::A:
-					move_left = false;
+					moveLeft = false;
 					break;
 				}
 			}
 		}
 
-		if (exit)
+		if (exitGame)
 		{
 			return 0;
 		}
 		if (player.killed)
 		{
-			move_left = false;
-			move_right = false;
+			moveLeft = false;
+			moveRight = false;
 
-			if (game_over_delay == 0)
+			if (gameOverDelay == 0)
 			{
-				status_bar.lives--;
+				statusBar.lives--;
 				Coin c;
-				c.reset_statics();
-				if (status_bar.lives < 0)
+				c.resetStatics();
+				if (statusBar.lives < 0)
 				{
-					highscore.save(status_bar.points);
+					highscore.save(statusBar.points);
 					return 2;
 				}
 				reset();
 			}
-			if(game_over_delay > 0) game_over_delay--;
+			if(gameOverDelay > 0) gameOverDelay--;
 
 		}
-		if (level_cleared)
+		if (levelCleared)
 		{
-			move_left = false;
-			move_right = false;
+			moveLeft = false;
+			moveRight = false;
 
-			if (game_over_delay == 0 && status_bar.time == 0)
+			if (gameOverDelay == 0 && statusBar.time == 0)
 			{
-				if(level < no_of_levels) level++;
+				if(currentLevel < GameConfig::NUMBER_OF_LEVELS) currentLevel++;
 				else
 				{
 					Coin c;
-					c.reset_statics();
-					end_master = std::chrono::high_resolution_clock::now();
-					auto seconds = std::chrono::duration_cast<std::chrono::seconds>(end_master - master_clock);
-					highscore.save(status_bar.points);
+					c.resetStatics();
+					endMaster = std::chrono::high_resolution_clock::now();
+					auto seconds = std::chrono::duration_cast<std::chrono::seconds>(endMaster - masterClock);
+					highscore.save(statusBar.points);
 					return 2;
 				}
 				reset();
 			}
-			if(game_over_delay > 0) game_over_delay--;
+			if(gameOverDelay > 0) gameOverDelay--;
 
 		}
-		if (move_left)
+		if (moveLeft)
 		{
-			player.x_speed = -15;
+			player.xSpeed = -15;
 		}
-		else if (move_right)
+		else if (moveRight)
 		{
-			player.x_speed = 15;
+			player.xSpeed = 15;
 		}
-		else player.x_speed = 0;
+		else player.xSpeed = 0;
 
 		t1 = std::chrono::high_resolution_clock::now();
 		auto milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(t1 - t2);
-		if (milliseconds.count() > millis_pr_frame)
+		if (milliseconds.count() > GameConfig::MILLIS_PER_FRAME)
 		{
 			if (!pause)
 			{
 
-				if(!show_menu && !show_scores) player.update(*this);
+				if(!showMenu && !showScores) player.update(*this);
 				for (auto& i : enemies) i->update(*this);
 				for (auto& i : spells) i.update();
 				for (auto& i : coins) i.update();
 				teleport.update();
-				am->back_sprite.setPosition(am->view->getCenter().x - am->view->getSize().y, 0);
-				check_spell_out_of_view(window);
-				check_spell_hit_enemy();
-				delete_enemies();
-				status_bar.update(*this);
-				if (draw_header_count > 0) draw_header_count--;
+				am->backSprite.setPosition(am->view->getCenter().x - am->view->getSize().y, 0);
+				checkSpellOutOfView(window);
+				checkSpellHitEnemy();
+				deleteEnemies();
+				statusBar.update(*this);
+				if (drawHeaderCount > 0) drawHeaderCount--;
 			}
 			t2 = std::chrono::high_resolution_clock::now();
 
@@ -201,75 +202,75 @@ int Screen_1::Run(sf::RenderWindow& window)
 
 		window.clear();
 		window.setView(*am->view);
-		window.draw(am->back_sprite);
-		window.draw(back_map);
+		window.draw(am->backSprite);
+		window.draw(backMap);
 		window.draw(map);
-		for (auto i : coins) window.draw(i.current_sprite);
-		window.draw(teleport.current_sprite);
-		if(!show_menu && !show_scores) window.draw(player.current_sprite);
+		for (auto i : coins) window.draw(i.currentSprite);
+		window.draw(teleport.currentSprite);
+		if(!showMenu && !showScores) window.draw(player.currentSprite);
 		for (const auto& i : enemies)
 		{
-			window.draw(i->current_sprite);
+			window.draw(i->currentSprite);
 		}
 		for (auto i : spells) window.draw(i);
 
-		if (draw_header_count != 0) window.draw(headline);
+		if (drawHeaderCount != 0) window.draw(headline);
 
-		if (show_menu)
+		if (showMenu)
 		{
-			window.setView(*am->menu_view);
+			window.setView(*am->menuView);
 			menu.draw(window);
 		}
-		else if (show_scores)
+		else if (showScores)
 		{
-			window.setView(*am->menu_view);
+			window.setView(*am->menuView);
 			highscore.draw(window);
 		}
 		else
 		{
-			window.setView(*am->stat_view);
-			status_bar.draw(window);
+			window.setView(*am->statView);
+			statusBar.draw(window);
 		}
 
 		window.display();
 	}
 }
 
-void Screen_1::init_background()
+void Screen_1::initBackground()
 {
 	int id = -1;
-	current_background.clear();
+	currentBackgroundData.clear();
 
-	for (int i = 0; i < am->map_back.getSize().y; i++)
+	for (int i = 0; i < am->mapBack.getSize().y; i++)
 	{
-		for (int j = 0; j < am->map_back.getSize().x; j++)
+		for (int j = 0; j < am->mapBack.getSize().x; j++)
 		{
-			current_background.push_back(id);
+			currentBackgroundData.push_back(id);
 		}
 	}
 
-	back_map.load("Image/Tiles_64x64.png",
-				sf::Vector2u(am->tile_size, am->tile_size),
-				current_background,
-				am->map_back.getSize().x,
-				am->map_back.getSize().y);
+	backMap.load("Image/Tiles_64x64.png",
+				sf::Vector2u(GameConfig::TILE_SIZE, GameConfig::TILE_SIZE),
+				currentBackgroundData,
+				am->mapBack.getSize().x,
+				am->mapBack.getSize().y);
 }
 
-void Screen_1::init_level()
+void Screen_1::initLevel()
 {
 
 	int id = 0;
-	current_level.clear();
+	currentLevelData.clear();
 	coins.clear();
 	enemies.clear();
 
 	std::cout << "Start" << std::endl;
 
-	for (int i = 0; i < am->maps[level].getSize().y; i++)
+	for (int i = 0; i < am->maps[currentLevel].getSize().y; i++)
 	{
-		for (int j = 0; j < am->maps[level].getSize().x; j++)
+		for (int j = 0; j < am->maps[currentLevel].getSize().x; j++)
 		{
-			sf::Color c = am->maps[level].getPixel(j, i);
+			sf::Color c = am->maps[currentLevel].getPixel(j, i);
 
 			if (c == sf::Color(0x4CFF00FF))
 			{
@@ -278,65 +279,65 @@ void Screen_1::init_level()
 			else if (c == sf::Color(0x7F6A00FF))
 			{
 				id = -1;
-				enemies.emplace_back(std::make_unique<Mushroom>(am, get_cord_of_tile(j, i)));
+				enemies.emplace_back(std::make_unique<Mushroom>(am, getCoordOfTile(j, i)));
 			}
 			else if (c == sf::Color(0x0094FFFF))
 			{
 				id = -1;
-				enemies.emplace_back(std::make_unique<Bat>(am, get_cord_of_tile(j, i), sf::Vector2i(j, i)));
+				enemies.emplace_back(std::make_unique<Bat>(am, getCoordOfTile(j, i), sf::Vector2i(j, i)));
 			}
 			else if (c == sf::Color(0x00FFFFFF))
 			{
 				id = -1;
-				Coin c(am, get_cord_of_tile(j, i));
+				Coin c(am, getCoordOfTile(j, i));
 				coins.push_back(c);
 			}
 			else if (c == sf::Color(0xFF6A00FF))
 			{
 				id = -1;
-				teleport.set_pos(get_cord_of_tile(j, i));
+				teleport.setPosition(getCoordOfTile(j, i));
 			}
 			else { id = -1; }
 
-			current_level.push_back(id);
+			currentLevelData.push_back(id);
 		}
 	}
 
 	map.load("Image/Tiles_64x64.png",
-			sf::Vector2u(am->tile_size, am->tile_size),
-			current_level,
-			am->maps[level].getSize().x,
-			am->maps[level].getSize().y);
+			sf::Vector2u(GameConfig::TILE_SIZE, GameConfig::TILE_SIZE),
+			currentLevelData,
+			am->maps[currentLevel].getSize().x,
+			am->maps[currentLevel].getSize().y);
 }
 
-bool Screen_1::check_map_void(int x, int y)
+bool Screen_1::checkMapVoid(int x, int y)
 {
-	if (x < 0 || x >= map.m_width || y < 0 || y >= map.m_height)
+	if (x < 0 || x >= map.mapWidth || y < 0 || y >= map.mapHeight)
 	return true;
-	return (current_level.at(y*map.m_width + x) == -1);
+	return (currentLevelData.at(y*map.mapWidth + x) == -1);
 }
 
-sf::Vector2f Screen_1::get_cord_of_tile(int x, int y)
+sf::Vector2f Screen_1::getCoordOfTile(int x, int y)
 {
-	return sf::Vector2f((x * am->tile_size) + map.getPosition().x,
+	return sf::Vector2f((x * GameConfig::TILE_SIZE) + map.getPosition().x,
 
-						 y*am->tile_size + map.getPosition().y);
+						 y*GameConfig::TILE_SIZE + map.getPosition().y);
 
 }
 
-void Screen_1::spell_casted(bool up, bool down)
+void Screen_1::spellCasted(bool up, bool down)
 {
-	am->soundspell.play();
+	am->soundSpell.play();
 	player.casting = true;
-	player.anim_index = 0;
-	auto playerRect = player.current_sprite.getGlobalBounds();
-	Spell b(player.current_sprite.getGlobalBounds(), !player.is_flipped, up, down);
+	player.animIndex = 0;
+	auto playerRect = player.currentSprite.getGlobalBounds();
+	Spell b(player.currentSprite.getGlobalBounds(), !player.isFlipped, up, down);
 
 	spells.push_back(b);
 
 }
 
-void Screen_1::check_spell_hit_enemy()
+void Screen_1::checkSpellHitEnemy()
 {
 	for (auto s = begin(spells); s != end(spells);)
 	{
@@ -344,15 +345,15 @@ void Screen_1::check_spell_hit_enemy()
 		{
 			if (s->getGlobalBounds().intersects((*e)->hitbox.getGlobalBounds()) && !(*e)->killed)
 			{
-				am->soundmonster.play();
-				(*e)->y_speed = - 15;
+				am->soundMonster.play();
+				(*e)->ySpeed = - 15;
 
-				if ((s->speed.x < 0 && (*e)->x_speed > 0) || s->speed.x > 0 && (*e)->x_speed < 0)
-				(*e)->x_speed *= -1;
+				if ((s->speed.x < 0 && (*e)->xSpeed > 0) || s->speed.x > 0 && (*e)->xSpeed < 0)
+				(*e)->xSpeed *= -1;
 				(*e)->killed = true;
 
 				s = spells.erase(s);
-				status_bar.points += status_bar.monster_point;
+				statusBar.points += statusBar.MONSTER_POINT;
 				if (s == end(spells)) return;
 			}
 			e++;
@@ -361,22 +362,22 @@ void Screen_1::check_spell_hit_enemy()
 	}
 }
 
-void Screen_1::delete_enemies()
+void Screen_1::deleteEnemies()
 {
 	for (auto e = enemies.begin(); e != enemies.end();)
 	{
-		if ((*e)->y_speed == 0 && (*e)->killed) e = enemies.erase(e);
+		if ((*e)->ySpeed == 0 && (*e)->killed) e = enemies.erase(e);
 		else e++;
 	}
 }
 
-void Screen_1::check_spell_out_of_view(sf::RenderWindow& window)
+void Screen_1::checkSpellOutOfView(sf::RenderWindow& window)
 {
 
 	for (auto s = begin(spells); s != end(spells);)
 	{
 		auto s_pos = window.mapCoordsToPixel(s->getPosition(), *am->view);
-		if (s_pos.x < 0 || s_pos.x > am->s_width)
+		if (s_pos.x < 0 || s_pos.x > GameConfig::SCREEN_WIDTH)
 		{
 			s = spells.erase(s);
 		}

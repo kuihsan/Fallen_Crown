@@ -1,12 +1,13 @@
 #include "Highscore.h"
+#include "GameConfig.h"
 #include "Screen_1.h"
 
-Highscore::Highscore(AssetManager* _am) : am(_am)
+Highscore::Highscore(AssetManager* assetManager) : am(assetManager)
 {
 
 	load();
 
-	setSize(sf::Vector2f(am->s_width, am->s_height));
+	setSize(sf::Vector2f(GameConfig::SCREEN_WIDTH, GameConfig::SCREEN_HEIGHT));
 
 	setFillColor(sf::Color(0x00000088));
 

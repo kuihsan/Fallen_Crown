@@ -2,71 +2,86 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <string>
+#include <vector>
+#include "GameConfig.h"
+
 class AssetManager
 {
 public:
 	AssetManager();
 	~AssetManager();
-	int s_width = 1920;
-	int s_height = 1080;
+	
+	// Getters for screen configuration
+	int getScreenWidth() const { return GameConfig::SCREEN_WIDTH; }
+	int getScreenHeight() const { return GameConfig::SCREEN_HEIGHT; }
+	int getStatusBarHeight() const { return GameConfig::STATUS_BAR_HEIGHT; }
+	int getTileSize() const { return GameConfig::TILE_SIZE; }
+	int getMapWidth() const { return mapX; }
+	int getMapHeight() const { return mapY; }
+	double getSecondsPerFrame() const { return GameConfig::SECONDS_PER_FRAME; }
 
-	sf::Texture tiles;
-	int tiles_width = 8;
-	int tiles_height = 8;
-
+	// View management
 	sf::View* view;
-	sf::View* menu_view;
-	sf::View* stat_view;
-	int status_bar_height = 100;
-	double seconds_pr_frame = 0.016666667;
+	sf::View* menuView;
+	sf::View* statView;
 
-	int no_of_maps = 3;
-	int map_start = 0;
-	std::vector<sf::Image> maps;
-	int map_x;
-	int map_y;
-	sf::Image map_back;
-	int tile_size = 64;
+	// Texture access
+	sf::Texture tiles;
+	sf::Texture backTex;
+	sf::Sprite backSprite;
 
-	sf::Texture back_tex;
-	sf::Sprite back_sprite;
-
-	sf::Text headline;
-	sf::Text text2;
-
-	sf::Texture player_idle;
-	sf::Texture jump_fall;
+	sf::Texture playerIdle;
+	sf::Texture jumpFall;
 	std::vector<sf::Texture> run;
 	std::vector<sf::Texture> casting;
-	std::vector<sf::Texture> player_die;
+	std::vector<sf::Texture> playerDie;
 
-	std::vector<sf::Texture> enemy1_idle;
-	sf::Texture enemy1_hit;
+	std::vector<sf::Texture> enemy1Idle;
+	sf::Texture enemy1Hit;
 	std::vector<sf::Texture> enemy2;
 
 	std::vector<sf::Texture> coins;
-
 	std::vector<sf::Texture> teleport;
 
+	// Font and text
 	sf::Font font1;
+	sf::Text headline;
+	sf::Text text2;
 
-	sf::SoundBuffer buffgameover;
-	sf::Sound soundgameover;
-	sf::SoundBuffer buffdeath;
-	sf::Sound sounddeath;
-	sf::SoundBuffer bufffall;
-	sf::Sound soundfall;
-	sf::SoundBuffer bufftele;
-	sf::Sound soundtele;
-	sf::SoundBuffer buffspell;
-	sf::Sound soundspell;
-	sf::SoundBuffer buffmonster;
-	sf::Sound soundmonster;
-	sf::SoundBuffer buffcoin;
-	sf::Sound soundcoin;
-	sf::SoundBuffer buffjump;
-	sf::Sound soundjump;
+	// Map data
+	std::vector<sf::Image> maps;
+	sf::Image mapBack;
+
+	// Sound effects
+	sf::SoundBuffer buffGameover;
+	sf::Sound soundGameover;
+	
+	sf::SoundBuffer buffDeath;
+	sf::Sound soundDeath;
+	
+	sf::SoundBuffer buffFall;
+	sf::Sound soundFall;
+	
+	sf::SoundBuffer buffTele;
+	sf::Sound soundTele;
+	
+	sf::SoundBuffer buffSpell;
+	sf::Sound soundSpell;
+	
+	sf::SoundBuffer buffMonster;
+	sf::Sound soundMonster;
+	
+	sf::SoundBuffer buffCoin;
+	sf::Sound soundCoin;
+	
+	sf::SoundBuffer buffJump;
+	sf::Sound soundJump;
+	
 	sf::Music music1;
 
+private:
+	int mapX;
+	int mapY;
 };
+
 

@@ -1,8 +1,10 @@
 #pragma once
 #include "cScreen.h"
 #include "Map.h"
+#include "GameConfig.h"
 #include <chrono>
 #include <fstream>
+#include <memory>
 #include "Player.h"
 #include "Spell.h"
 #include "Enemy.h"
@@ -17,54 +19,62 @@
 class Screen_1 : public cScreen
 {
 public:
-	Screen_1(AssetManager* _am);
+	Screen_1(AssetManager* assetManager);
 	~Screen_1();
-	bool show_menu = true;
-	bool show_scores = false;
-	bool level_cleared = false;
-	bool exit = false;
-
-	int level = 0;
-	int no_of_levels = 2;
-	int game_over_delay = 120;
-
+	
+	int Run(sf::RenderWindow& window) override;
+	bool checkMapVoid(int x, int y);
+	sf::Vector2f getCoordOfTile(int x, int y);
+	void reset();
+	
+	// Public game state for other classes to access
+	bool showMenu = true;
+	bool showScores = false;
+	bool levelCleared = false;
+	bool exitGame = false;
+	int currentLevel = 0;
+	int gameOverDelay = GameConfig::GAME_OVER_DELAY;
+	
+	// Assets and managers
 	AssetManager* am;
-	Status_bar status_bar;
+	Status_bar statusBar;
 	Menu menu;
 	Highscore highscore;
 	Player player;
 	Map map;
-	Map back_map;
+	Map backMap;
 	Teleport teleport;
+	
+	// Game objects
 	std::vector<std::unique_ptr<Enemy>> enemies;
 	std::vector<Spell> spells;
 	std::vector<Coin> coins;
-	std::vector<int> found_coins;
-	std::vector<int> current_level;
-	std::vector<int> current_background;
-
-	std::chrono::time_point<std::chrono::high_resolution_clock> master_clock = std::chrono::high_resolution_clock::now();
-	std::chrono::time_point<std::chrono::high_resolution_clock> end_master = std::chrono::high_resolution_clock::now();
-
-	int Run(sf::RenderWindow& window);
-	bool check_map_void(int x, int y);
-	sf::Vector2f get_cord_of_tile(int x, int y);
-	void reset();
-
-private:
-	int millis_pr_frame = 17;
-	bool move_left = false;
-	bool move_right = false;
-	int draw_header_count = 0;
+	std::vector<int> foundCoins;
+	std::vector<int> currentLevelData;
+	std::vector<int> currentBackgroundData;
+	
+	// Timing
+	std::chrono::time_point<std::chrono::high_resolution_clock> masterClock;
+	std::chrono::time_point<std::chrono::high_resolution_clock> endMaster;
+	std::chrono::time_point<std::chrono::high_resolution_clock> t1;
+	std::chrono::time_point<std::chrono::high_resolution_clock> t2;
+	
+	// Input state
+	bool moveLeft = false;
+	bool moveRight = false;
+	
+	// UI
+	int drawHeaderCount = 0;
 	sf::Text headline;
 
-	void check_spell_hit_enemy();
-	void check_spell_out_of_view(sf::RenderWindow& window);
-	void init_level();
-	void init_background();
-	void spell_casted(bool up, bool down);
-	void delete_enemies();
-	std::chrono::time_point<std::chrono::high_resolution_clock> t1 = std::chrono::high_resolution_clock::now();
-	std::chrono::time_point<std::chrono::high_resolution_clock> t2 = std::chrono::high_resolution_clock::now();
+private:
+	// Private methods
+	void initLevel();
+	void initBackground();
+	void spellCasted(bool up, bool down);
+	void deleteEnemies();
+	void checkSpellHitEnemy();
+	void checkSpellOutOfView(sf::RenderWindow& window);
 };
+
 

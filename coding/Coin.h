@@ -6,22 +6,25 @@ class Coin
 {
 public:
 	Coin();
-	Coin(AssetManager* _am, sf::Vector2f pos);
+	Coin(AssetManager* assetManager, sf::Vector2f pos);
 	~Coin();
 
-	sf::Sprite current_sprite;
+	sf::Sprite currentSprite;
+	
 	void update();
-	void reset_statics();
-	int get_type() { return type; }
+	void resetStatics();
+	int getType() { return type; }
+	
 private:
 	static int count;
 	int type;
-	static const int no_of_tiles = 5;
-	static const int anim_delay = 4;;
-	int current_anim_index = 0;
-	int current_anim_delay = 0;
+	static constexpr int NUMBER_OF_TILES = 5;
+	static constexpr int ANIM_DELAY = 4;
+	
+	int currentAnimIndex = 0;
+	int currentAnimDelay = 0;
 
-	void update_tex();
+	void updateTexture();
 	AssetManager* am;
 };
 

@@ -1,18 +1,19 @@
 #pragma once
 #include "AssetManager.h"
+
 class Teleport
 {
 public:
 	Teleport();
-	Teleport(AssetManager* _am);
+	Teleport(AssetManager* assetManager);
 	~Teleport();
 
-	void set_pos(sf::Vector2f pos);
-	sf::Sprite current_sprite;
+	void setPosition(sf::Vector2f pos);
+	sf::Sprite currentSprite;
 	void update();
 
 private:
-	void update_tex();
+	void updateTexture();
 	AssetManager* am;
-	int anim_index = 0;
+	int animIndex = 0;
 };
