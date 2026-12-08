@@ -1,6 +1,5 @@
 #include "Teleport.h"
 
-
 Teleport::Teleport(){}
 
 Teleport::Teleport(AssetManager* _am): am(_am)

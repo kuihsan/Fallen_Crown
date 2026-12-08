@@ -36,9 +36,9 @@ public:
 	Map map;
 	Map back_map;
 	Teleport teleport;
-	std::vector<std::unique_ptr<Enemy>> enemies;// unique_ptr is a non-copyable pointer to an object which is enemy
-	std::vector<Spell> spells;// unique_ptr is a non-copyable pointer to an object which is spells
-	std::vector<Coin> coins;// unique_ptr is a non-copyable pointer to an object which is coins
+	std::vector<std::unique_ptr<Enemy>> enemies;
+	std::vector<Spell> spells;
+	std::vector<Coin> coins;
 	std::vector<int> found_coins;
 	std::vector<int> current_level;
 	std::vector<int> current_background;

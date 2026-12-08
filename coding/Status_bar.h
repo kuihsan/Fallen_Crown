@@ -26,13 +26,11 @@ public:
 	sf::Text life_text;
 	std::vector<sf::Sprite> coins;
 
-
 	void update(Screen_1& screen);
 
 	void draw(sf::RenderWindow& window);
 
 	sf::Sprite figure;
 	sf::Sprite figure2;
-
 
 };

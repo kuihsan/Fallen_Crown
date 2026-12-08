@@ -1,37 +1,32 @@
 #include "Screen_1.h"
 
 Screen_1::Screen_1(AssetManager* _am) : am(_am), player(_am), status_bar(_am), menu(_am), highscore(_am), teleport(_am)
-//This is the constructor of the Screen_1 class. It takes a single parameter, a pointer to an AssetManager class, which is stored in the am member variable.
-//It also initializes other member variables such as player, status_bar, menu, highscore, and teleport passing the AssetManager pointer to their constructors.
+
 {
-	init_level();//This initializes the current level, such as spawning obstacles and enemies.
-	init_background();//This sets up the background image or animation for the current level.
+	init_level();
+	init_background();
 }
 
-void Screen_1::reset() // reset or start the game
+void Screen_1::reset()
 {
-	level_cleared = false; // bool level cleared are false
-	game_over_delay = 120; // time are taken to revive the character
-	status_bar.time = 300; // reset the timer
-	player = Player(am); //The player variable is set to a new instance of the Player class, with the AssetManager pointer passed as an argument.
-	player.update(*this);//The player.update() function is called with *this as an argument. 
-	//This updates the player's position and other properties based on the state of the Screen_1 class.
+	level_cleared = false;
+	game_over_delay = 120;
+	status_bar.time = 300;
+	player = Player(am);
+	player.update(*this);
 
-	Coin c;//Class coin which the silver coin that should be collected before finishing the game
-	c.reset_statics();//reset the coin
-	found_coins.clear();//The found_coins variable is cleared. This variable keeps track of the coins that the player has collected.
+	Coin c;
+	c.reset_statics();
+	found_coins.clear();
 
-	init_level();//This initializes the current level, such as spawning obstacles and enemies.
-	init_background();//This sets up the background image or animation for the current level.
+	init_level();
+	init_background();
 
-	if(level == 0) //This code checks if the level variable is equal to 0. 
+	if(level == 0)
 	am->view->setCenter(am->s_width/2 , am->s_height/2 );
-	//If it is, it sets the center of the view to the center of the screen by dividing the width and height of the screen 
-	//by 2 and passing it to the view's setCenter() function.
+
 	else am->view->setCenter(player.current_sprite.getGlobalBounds().left, am->s_height / 2);
-	//If not, it sets the center of the view to the left position of the player's current sprite and the middle of the screen's height 
-	//by calling player.current_sprite.getGlobalBounds().left and passing it to the view's setCenter() function along with the am->s_height / 2.
-	//The view object is typically used to control what part of the game world is currently being displayed on the screen.
+
 }
 
 Screen_1::~Screen_1()
@@ -40,78 +35,78 @@ Screen_1::~Screen_1()
 
 int Screen_1::Run(sf::RenderWindow& window)
 {
-	bool pause = false;  //create a boolean variable pause and set it to false
+	bool pause = false;
 	while (true)
 	{
-		sf::Event event;//create an event
-		while (window.pollEvent(event))//while there are events in the queue
+		sf::Event event;
+		while (window.pollEvent(event))
 		{
-			if (event.type == sf::Event::Closed)//if the event type is closed
+			if (event.type == sf::Event::Closed)
 			{
-				window.close(); //close the window
-				return 0;//return 0
+				window.close();
+				return 0;
 			}
-			if (event.type == sf::Event::KeyPressed)//if the event type is key pressed
+			if (event.type == sf::Event::KeyPressed)
 			{
-				switch (event.key.code)//use switch case to check the key pressed
+				switch (event.key.code)
 				{
 				case sf::Keyboard::Escape:
-					if(show_menu) show_menu = true;//if the menu is showing set it to true
+					if(show_menu) show_menu = true;
 					else if (show_scores)
 					{
-						show_scores = false;//if scores are showing set it to false and show menu
+						show_scores = false;
 						show_menu = true;
 					}
-					else show_menu = true;//if neither are showing, show menu
+					else show_menu = true;
 					break;
 				case sf::Keyboard::W:
 				{
 					if (show_menu)
-						menu.update('u');//if menu is showing, move selection up when W is pressed
+						menu.update('u');
 					break;
 				}
 				case sf::Keyboard::S:
 					if (show_menu)
-						menu.update('d');//move selection to down when S is pressed
+						menu.update('d');
 					break;
 				case sf::Keyboard::Enter:
 					if (show_menu)
-						menu.do_action(*this); // performs the action selected in the menu
+						menu.do_action(*this);
 					else if (show_scores)
 					{
-						show_scores = false; // if highscores are being shown, it will be hidden
-						show_menu = true; // menu will be shown
+						show_scores = false;
+						show_menu = true;
 					}
 					break;
 				case sf::Keyboard::D:
-					if (show_menu || show_scores) break;  // if menu or highscores are being shown, do not move the player
-					move_left = false; // player is not moving left
-					move_right = true; // player is moving right
-					break;
-				case sf::Keyboard::A://player move when key pressed
 					if (show_menu || show_scores) break;
-					move_right = false; // player is not moving right
-					move_left = true; // player is moving left
+					move_left = false;
+					move_right = true;
+					break;
+				case sf::Keyboard::A:
+					if (show_menu || show_scores) break;
+					move_right = false;
+					move_left = true;
 					break;
 				case sf::Keyboard::Space:
 					if (show_menu || show_scores) break;
 					if (player.y_speed == 0)
 					{
-						am->soundjump.play(); // play jump sound
-						player.y_speed = -35; // player is jumping
+						am->soundjump.play();
+						player.y_speed = -35;
 					}
 					break;
 				case sf::Keyboard::P:
 					if (show_menu || show_scores) break;
-					pause = !pause; // toggle pause
+					pause = !pause;
 					break;
 				case sf::Keyboard::J:
 					if (show_menu || show_scores) break;
-					spell_casted(false, false);// cast spell to be linear on y axis
+					spell_casted(false, false);
 					break;
 				}
 			}
-			if (event.type == sf::Event::KeyReleased)// when key is released the player must stop moving
+			if (event.type == sf::Event::KeyReleased)
 			{
 				switch (event.key.code)
 				{
@@ -134,28 +129,27 @@ int Screen_1::Run(sf::RenderWindow& window)
 			move_left = false;
 			move_right = false;
 
-			if (game_over_delay == 0)// if player done reviving
+			if (game_over_delay == 0)
 			{
-				status_bar.lives--; //lives decreased
+				status_bar.lives--;
 				Coin c;
-				c.reset_statics(); // coin reset
-				if (status_bar.lives < 0) // if the player's lives are less than 0
+				c.reset_statics();
+				if (status_bar.lives < 0)
 				{
-					highscore.save(status_bar.points);//player's score is saved to the highscore 
-					return 2;// the function returns 2, indicating that the game is over
+					highscore.save(status_bar.points);
+					return 2;
 				}
 				reset();
 			}
 			if(game_over_delay > 0) game_over_delay--;
 
-
 		}
-		if (level_cleared)//level cleared
+		if (level_cleared)
 		{
-			move_left = false;// player can't move
+			move_left = false;
 			move_right = false;
 
-			if (game_over_delay == 0 && status_bar.time == 0) 
+			if (game_over_delay == 0 && status_bar.time == 0)
 			{
 				if(level < no_of_levels) level++;
 				else
@@ -205,7 +199,6 @@ int Screen_1::Run(sf::RenderWindow& window)
 
 		}
 
-
 		window.clear();
 		window.setView(*am->view);
 		window.draw(am->back_sprite);
@@ -244,7 +237,7 @@ int Screen_1::Run(sf::RenderWindow& window)
 
 void Screen_1::init_background()
 {
-	int id = -1;// means nothing there
+	int id = -1;
 	current_background.clear();
 
 	for (int i = 0; i < am->map_back.getSize().y; i++)
@@ -254,31 +247,29 @@ void Screen_1::init_background()
 			current_background.push_back(id);
 		}
 	}
-	//this function will base on bool Map from Map class
-	back_map.load("Image/Tiles_64x64.png",// the tile set
-				sf::Vector2u(am->tile_size, am->tile_size),// size of the tile which is 64x64
-				current_background,//current background as vector
-				am->map_back.getSize().x,//width of the map
-				am->map_back.getSize().y);//height of the map
+
+	back_map.load("Image/Tiles_64x64.png",
+				sf::Vector2u(am->tile_size, am->tile_size),
+				current_background,
+				am->map_back.getSize().x,
+				am->map_back.getSize().y);
 }
 
 void Screen_1::init_level()
 {
-	//clears any previous level data, such as the current level vector, coins, and enemies
+
 	int id = 0;
 	current_level.clear();
 	coins.clear();
 	enemies.clear();
 
-	//for console to show that game has started
 	std::cout << "Start" << std::endl;
 
-	//Nested loops through each pixel in the map image of the current level
-	for (int i = 0; i < am->maps[level].getSize().y; i++)//for y The outer loop iterates through each row (i) of pixels in the image
+	for (int i = 0; i < am->maps[level].getSize().y; i++)
 	{
-		for (int j = 0; j < am->maps[level].getSize().x; j++)// for x The inner loop iterates through each column (j) of pixels in the image
+		for (int j = 0; j < am->maps[level].getSize().x; j++)
 		{
-			sf::Color c = am->maps[level].getPixel(j, i);//The color of the current pixel being iterated on is stored in the variable c
+			sf::Color c = am->maps[level].getPixel(j, i);
 
 			if (c == sf::Color(0x4CFF00FF))
 			{
@@ -286,8 +277,8 @@ void Screen_1::init_level()
 			}
 			else if (c == sf::Color(0x7F6A00FF))
 			{
-				id = -1;// -1 are background. so the object we want to emplace got background or the object are moveable
-				enemies.emplace_back(std::make_unique<Mushroom>(am, get_cord_of_tile(j, i))); //create a mushroom object with the given position
+				id = -1;
+				enemies.emplace_back(std::make_unique<Mushroom>(am, get_cord_of_tile(j, i)));
 			}
 			else if (c == sf::Color(0x0094FFFF))
 			{
@@ -310,41 +301,38 @@ void Screen_1::init_level()
 			current_level.push_back(id);
 		}
 	}
-	//Load Tiles for each colour base on load bool function in map.cpp
-	map.load("Image/Tiles_64x64.png",// the tile set
-			sf::Vector2u(am->tile_size, am->tile_size),// size of the tile which is 64x64
-			current_level,//current level as vector which is id for each object
-			am->maps[level].getSize().x,//width of the map
-			am->maps[level].getSize().y);//height of the map
+
+	map.load("Image/Tiles_64x64.png",
+			sf::Vector2u(am->tile_size, am->tile_size),
+			current_level,
+			am->maps[level].getSize().x,
+			am->maps[level].getSize().y);
 }
 
-//This function checks if the specified tile in the map is a void tile (has a value of -1 in the current_level vector)
 bool Screen_1::check_map_void(int x, int y)
-{//if x is negative or x more map width or y less than 0 or y more than map height (which base on vector)
-	if (x < 0 || x >= map.m_width || y < 0 || y >= map.m_height) 
-	return true;//If it is, it returns true (indicating that it is a void tile)
-	return (current_level.at(y*map.m_width + x) == -1);//If it is not, it returns false (indicating that it is not a void tile)
+{
+	if (x < 0 || x >= map.m_width || y < 0 || y >= map.m_height)
+	return true;
+	return (current_level.at(y*map.m_width + x) == -1);
 }
 
 sf::Vector2f Screen_1::get_cord_of_tile(int x, int y)
 {
-	return sf::Vector2f((x * am->tile_size) + map.getPosition().x, 
-		//multiplies the x - coordinate of the tile by the size of each tile
-		//and adds the x-coordinate of the current position of the map
+	return sf::Vector2f((x * am->tile_size) + map.getPosition().x,
+
 						 y*am->tile_size + map.getPosition().y);
-		//for the y-coordinate, multiplying it by the size of each tile 
-		//and adding the y-coordinate of the current position of the map
+
 }
 
 void Screen_1::spell_casted(bool up, bool down)
 {
 	am->soundspell.play();
-	player.casting = true;// set the player's casting animation to true
-	player.anim_index = 0;// reset the animation index
-	auto playerRect = player.current_sprite.getGlobalBounds();// get the global bounds of the player's sprite
-	Spell b(player.current_sprite.getGlobalBounds(), !player.is_flipped, up, down);//create a new spell object with the player's sprite bounds, 
-	//the opposite of the player's flip state, and whether the spell is moving up or down
-	spells.push_back(b);// add the new spell object to the vector of spells
+	player.casting = true;
+	player.anim_index = 0;
+	auto playerRect = player.current_sprite.getGlobalBounds();
+	Spell b(player.current_sprite.getGlobalBounds(), !player.is_flipped, up, down);
+
+	spells.push_back(b);
 
 }
 
@@ -353,19 +341,19 @@ void Screen_1::check_spell_hit_enemy()
 	for (auto s = begin(spells); s != end(spells);)
 	{
 		for (auto e = begin(enemies); e != end(enemies);)
-		{// if spell collision with enemies still in sight and the enemies is still alive
+		{
 			if (s->getGlobalBounds().intersects((*e)->hitbox.getGlobalBounds()) && !(*e)->killed)
 			{
-				am->soundmonster.play();//play monster got hit
-				(*e)->y_speed = - 15; // give enemies such as bat gravity (falling)
-				//if spell speed negative and enemy speed positive or spell speed positive and enemy speed negative
-				if ((s->speed.x < 0 && (*e)->x_speed > 0) || s->speed.x > 0 && (*e)->x_speed < 0) 
-				(*e)->x_speed *= -1; //enemy x speed flipped
-				(*e)->killed = true;// enemy killed is true
+				am->soundmonster.play();
+				(*e)->y_speed = - 15;
 
-				s = spells.erase(s);// erase the spell
-				status_bar.points += status_bar.monster_point;//plus point to status bar
-				if (s == end(spells)) return;//return spells vector once the spell ends
+				if ((s->speed.x < 0 && (*e)->x_speed > 0) || s->speed.x > 0 && (*e)->x_speed < 0)
+				(*e)->x_speed *= -1;
+				(*e)->killed = true;
+
+				s = spells.erase(s);
+				status_bar.points += status_bar.monster_point;
+				if (s == end(spells)) return;
 			}
 			e++;
 		}
@@ -373,7 +361,6 @@ void Screen_1::check_spell_hit_enemy()
 	}
 }
 
-//To delete enemies when killed
 void Screen_1::delete_enemies()
 {
 	for (auto e = enemies.begin(); e != enemies.end();)
@@ -383,7 +370,6 @@ void Screen_1::delete_enemies()
 	}
 }
 
-//To remove the spell out of screen
 void Screen_1::check_spell_out_of_view(sf::RenderWindow& window)
 {
 

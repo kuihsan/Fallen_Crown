@@ -1,7 +1,5 @@
 #include "Mushroom.h"
 
-
-
 Mushroom::Mushroom(AssetManager* _am, sf::Vector2f pos): Enemy(_am, pos)
 {
 	current_sprite.setTexture(am->enemy1_idle[0]);
@@ -16,7 +14,7 @@ Mushroom::~Mushroom()
 
 void Mushroom::update_tex()
 {
-	if (killed) 
+	if (killed)
 		current_sprite.setTexture(am->enemy1_hit);
 	else
 	{
